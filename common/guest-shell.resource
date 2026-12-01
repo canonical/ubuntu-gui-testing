@@ -30,8 +30,9 @@ Run In Guest As Root
     [Documentation]    Run a shell command line as root; fail on non-zero exit, return stdout.
     [Arguments]    ${command}    ${timeout}=600s
     # Not sudo=True: SSHLibrary 3.8.0 sends two blank lines before the password (robotframework/SSHLibrary#412).
+    ${password}    Evaluate    shlex.quote($GUEST_PASSWORD)    modules=shlex
     ${stdout}    Run Bash In Guest
-    ...    echo '${GUEST_PASSWORD}' | sudo -k --stdin --prompt ''    ${command}    ${timeout}
+    ...    printf '%s\\n' ${password} | sudo -k --stdin --prompt ''    ${command}    ${timeout}
     RETURN    ${stdout}
 
 Run Bash In Guest
