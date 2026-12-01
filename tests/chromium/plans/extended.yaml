@@ -1,0 +1,36 @@
+---
+# Subset of https://wiki.ubuntu.com/DesktopTeam/TestPlans/Chromium.
+# The password tests are only required for new major releases and are run
+# manually for now, but they will be brought in later
+# Order matters: Chromium-About logs in and installs Chromium for the rest.
+tests:
+  Chromium-About:
+    entrypoint: tests/chromium/
+  Chromium-Mailto:
+    entrypoint: tests/chromium/
+  Chromium-Snap-Url:
+    entrypoint: tests/chromium/
+  Chromium-Download-Tarball:
+    entrypoint: tests/chromium/
+  Chromium-Download-Pdf:
+    entrypoint: tests/chromium/
+  Chromium-Default-Browser:
+    entrypoint: tests/chromium/
+  #Chromium-Theme:
+  #  entrypoint: tests/chromium/
+  Chromium-Referral:
+    entrypoint: tests/chromium/
+  Chromium-Translation:
+    entrypoint: tests/chromium/
+  Chromium-Rendering:
+    entrypoint: tests/chromium/
+  Chromium-Safe-Browsing:
+    entrypoint: tests/chromium/
+  Chromium-Video-Playback:
+    entrypoint: tests/chromium/
+  Chromium-Webrtc-Screen-Share:
+    entrypoint: tests/chromium/
+  #Chromium-Password-Storage:
+  #  entrypoint: tests/chromium/
+  #Chromium-Password-Keyring:
+  #  entrypoint: tests/chromium/
