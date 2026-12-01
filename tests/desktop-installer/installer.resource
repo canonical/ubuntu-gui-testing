@@ -584,17 +584,17 @@ Install Debian Package
     [Documentation]    Install a debian package
     [Arguments]    ${package}   ${livesession}=False
     Open Terminal
-    Run Sudo Command In Terminal With Context    sudo apt-get update -y     livesession=${livesession}
-    Run Command In Terminal    sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y ${package}
+    Run Sudo Command In Terminal With Context    sudo apt-get update -y     livesession=${livesession}    timeout=600
+    Run Command In Terminal    sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y ${package}    timeout=600
     Close Terminal
 
 Run Sudo Command In Terminal With Context
     [Documentation]     Runs a sudo command in a terminal. Ignores the password prompt in the live session.
-    [Arguments]    ${command}   ${livesession}=False
+    [Arguments]    ${command}   ${livesession}=False    ${timeout}=120
     IF    ${livesession}
-        Run Command In Terminal  ${command}
+        Run Command In Terminal  ${command}    timeout=${timeout}
     ELSE
-        Run Sudo Command In Terminal  ${command}
+        Run Sudo Command In Terminal  ${command}    timeout=${timeout}
     END
 
 Set Live Session User Password
