@@ -39,7 +39,7 @@ Run Bash In Guest
     [Documentation]    Run the command line in bash -c, started by the given prefix.
     [Tags]    robot:private
     [Arguments]    ${prefix}    ${command}    ${timeout}
-    ${script}    Evaluate    shlex.quote($command)    modules=shlex
+    ${script}    Evaluate    shlex.quote('exec </dev/null; ' + $command)    modules=shlex
     ${stdout}    ${stderr}    ${rc}    SSHLibrary.Execute Command    ${prefix} bash -c ${script}
     ...    return_stderr=True    return_rc=True    timeout=${timeout}
     Should Be Equal As Integers    ${rc}    0    msg=${command} failed: ${stderr}
