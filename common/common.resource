@@ -24,7 +24,7 @@ Open Terminal
 
 Run Sudo Command In Terminal
     [Documentation]         Run a command prepended with sudo in the terminal
-    [Arguments]    ${command}
+    [Arguments]    ${command}    ${timeout}=120
     ${ampersand}    Create List    Shift_L    7
     ${space}    Create List    space
     Type String    clear
@@ -46,11 +46,11 @@ Run Sudo Command In Terminal
     BuiltIn.Sleep    2    # hacky
     Keys Combo    ${enter}
     BuiltIn.Sleep    1    # hacky
-    Match Text    FINISHED-HIT    120
+    Match Text    FINISHED-HIT    ${timeout}
 
 Run Command In Terminal
     [Documentation]         Run a command in the terminal
-    [Arguments]    ${command}
+    [Arguments]    ${command}    ${timeout}=120
     ${ampersand}    Create List    Shift_L    7
     ${space}    Create List    space
     Type String    clear
@@ -68,7 +68,7 @@ Run Command In Terminal
     ${enter}    Create List    Return
     Keys Combo    ${enter}
     BuiltIn.Sleep    2    # hacky
-    Match Text    FINISHED-HIT    120
+    Match Text    FINISHED-HIT    ${timeout}
 
 Close Terminal
     [Documentation]         Close terminal with ctrl+shift+w
@@ -84,9 +84,9 @@ Install Debian Package
     [Documentation]         Install a debian package
     [Arguments]    ${package}
     Open Terminal
-    Run Sudo Command In Terminal    sudo apt-get update -y
-    Run Command In Terminal    sudo apt-get upgrade -y
-    Run Command In Terminal    sudo apt-get install -y ${package}
+    Run Sudo Command In Terminal    sudo apt-get update -y    timeout=600
+    Run Command In Terminal    sudo apt-get upgrade -y    timeout=600
+    Run Command In Terminal    sudo apt-get install -y ${package}    timeout=600
     Close Terminal
 
 Install Snap Package
