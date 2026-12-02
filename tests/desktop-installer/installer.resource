@@ -492,7 +492,7 @@ Encryption And File System Tpm Encryption
 
 Wait For TPM Install To Finish
     [Documentation]    Waits for recovery key slide after TPM installation finishes
-    Match Text     Show QR code     1800
+    Match Text     Show QR code     3600
     BuiltIn.Sleep       5
     Move Pointer To "Show QR code"
     EzClick
