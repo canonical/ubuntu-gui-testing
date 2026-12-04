@@ -1,4 +1,0 @@
----
-tests:
-  Multipass-Basic:
-    entrypoint: "tests/multipass/"

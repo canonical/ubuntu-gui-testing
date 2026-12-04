@@ -1,6 +1,0 @@
----
-tests:
-  Prompting-Home-Firefox-Download-Single:
-    entrypoint: tests/prompting/
-    requirements:
-      tpm: true

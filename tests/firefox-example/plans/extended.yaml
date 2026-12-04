@@ -1,6 +1,0 @@
----
-tests:
-  Firefox-Example-Basic:
-    entrypoint: tests/firefox-example
-  Firefox-Example-New-Tab:
-    entrypoint: tests/firefox-example
