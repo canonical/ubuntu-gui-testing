@@ -50,7 +50,7 @@ mount or unlock a secondary device.
 ubuntu-gui-testing-runner \
   --suite tests/snap-tpmctl \
   --test snap-tpmctl-mount \
-  --source-domain ugt-desktop-installer-resolute.entire-disk-2026-06-01 \
+  --source-domain ugt-desktop-installer-resolute.entire-disk-20260601T120000Z \
   --mount-source-domain /dev/sda5
 ```
 
