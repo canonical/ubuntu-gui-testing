@@ -17,6 +17,7 @@ Open Guest Shell
     SSHLibrary.Close All Connections
     SSHLibrary.Open Connection    localhost    timeout=60s
     SSHLibrary.Login    ${GUEST_USERNAME}    ${GUEST_PASSWORD}
+    ...    keep_alive_interval=2s
     ...    proxy_cmd=/usr/bin/socat - VSOCK-CONNECT:${CID}:22
 
 Run In Guest
@@ -28,6 +29,7 @@ Run In Guest
 
 Run In Guest As Root
     [Documentation]    Run a shell command line as root; fail on non-zero exit, return stdout.
+    ...    Use only disposable test VM credentials: SSHLibrary logs the guest password as part of the command.
     [Arguments]    ${command}    ${timeout}=600s
     # Not sudo=True: SSHLibrary 3.8.0 sends two blank lines before the password (robotframework/SSHLibrary#412).
     ${password}    Evaluate    shlex.quote($GUEST_PASSWORD)    modules=shlex
