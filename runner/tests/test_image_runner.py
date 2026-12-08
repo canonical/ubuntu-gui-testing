@@ -5,6 +5,7 @@ from pathlib import Path
 from textwrap import dedent
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import defusedxml.ElementTree as ET
 import libvirt  # type: ignore[import-untyped]
 import pytest
 
@@ -127,7 +128,12 @@ def _make_conn(
 
     defined_domain = MagicMock()
     defined_domain.UUIDString.return_value = "11111111-2222-3333-4444-555555555555"
-    conn.defineXML.return_value = defined_domain
+
+    def define(xml: str) -> MagicMock:
+        defined_domain.XMLDesc.return_value = xml
+        return defined_domain
+
+    conn.defineXML.side_effect = define
 
     return conn
 
@@ -337,6 +343,8 @@ def test_run_yarf_passes_recovery_key_variable_when_present(tmp_path: Path) -> N
                 5901,
                 robot_variables={
                     "CID": "3",
+                    "LIBVIRT_DOMAIN": runner.domain_name,
+                    "LIBVIRT_URI": "qemu:///session",
                     "RECOVERY_KEY": "12345-67890-11111-22222-33333-44444-55555-66666",
                 },
             )
@@ -377,8 +385,48 @@ def test_run_yarf_passes_device_when_mount_source_domain_is_enabled(
                 "suite",
                 "test",
                 5901,
-                robot_variables={"CID": "3", "DEVICE": "/dev/sdb"},
+                robot_variables={
+                    "CID": "3",
+                    "LIBVIRT_DOMAIN": runner.domain_name,
+                    "LIBVIRT_URI": "qemu:///session",
+                    "DEVICE": "/dev/sdb",
+                },
             )
+        finally:
+            runner.close()
+
+
+def test_run_yarf_pins_vnc_port_and_vsock_cid(tmp_path: Path) -> None:
+    nvram_source = tmp_path / "source-VARS.fd"
+    nvram_source.write_bytes(b"nvram-data")
+
+    source_xml = SOURCE_DOMAIN_XML.replace("/pool/source-VARS.fd", str(nvram_source))
+    conn = _make_conn(source_xml=source_xml)
+
+    pool_dir = tmp_path / "pool"
+    pool_dir.mkdir()
+
+    with patch("libvirt.open", return_value=conn):
+        runner = LibvirtImageRunner(
+            source_domain="source",
+            suite_name="test",
+            test_name="basic",
+            pool_dir=pool_dir,
+        )
+        try:
+            mock_process = AsyncMock()
+            mock_process.wait = AsyncMock(return_value=0)
+            mock_process.returncode = 0
+            with patch.object(runner, "_spawn_yarf", return_value=mock_process):
+                asyncio.run(runner._run_yarf("suite", "test", 3, 5901))
+
+            root = ET.fromstring(conn.defineXML.call_args.args[0])
+            vnc = root.find("./devices/graphics[@type='vnc']")
+            cid = root.find("./devices/vsock/cid")
+            assert vnc is not None
+            assert cid is not None
+            assert (vnc.get("autoport"), vnc.get("port")) == ("no", "5901")
+            assert (cid.get("auto"), cid.get("address")) == ("no", "3")
         finally:
             runner.close()
 

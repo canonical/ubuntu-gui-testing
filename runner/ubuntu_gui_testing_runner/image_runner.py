@@ -5,6 +5,7 @@ import logging
 import shutil
 from pathlib import Path
 from typing import Any
+from xml.etree.ElementTree import tostring as xml_tostring
 
 import defusedxml.ElementTree as ET
 import libvirt  # type: ignore[import-untyped]
@@ -235,10 +236,28 @@ class LibvirtImageRunner(_BaseLibvirtRunner):
         # partition path to mount (e.g. /dev/sda5).
         return Path(self.mount_source_domain).name.rstrip("0123456789")
 
+    def _pin_endpoints(self, vnc_port: int, vsock_cid: int) -> None:
+        """Keep the VNC port and vsock CID if a test restarts the domain."""
+        root = ET.fromstring(self.domain.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE))
+        vnc = root.find("./devices/graphics[@type='vnc']")
+        cid = root.find("./devices/vsock/cid")
+        if vnc is None or cid is None:
+            raise RuntimeError(f"No VNC or vsock device in domain '{self.domain_name}'")
+        vnc.set("autoport", "no")
+        vnc.set("port", str(vnc_port))
+        cid.set("auto", "no")
+        cid.set("address", str(vsock_cid))
+        self.conn.defineXML(xml_tostring(root, encoding="unicode"))
+
     async def _run_yarf(
         self, suite: str, test: str, vsock_cid: int, vnc_port: int
     ) -> int:
-        robot_variables = {"CID": str(vsock_cid)}
+        self._pin_endpoints(vnc_port, vsock_cid)
+        robot_variables = {
+            "CID": str(vsock_cid),
+            "LIBVIRT_DOMAIN": self.domain_name,
+            "LIBVIRT_URI": self.connection_uri,
+        }
         if self.mount_source_domain is not None:
             robot_variables["DEVICE"] = self.mount_source_domain
         if self.recovery_key:
