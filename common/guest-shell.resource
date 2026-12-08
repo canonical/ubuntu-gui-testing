@@ -5,6 +5,7 @@ Library             SSHLibrary
 
 
 *** Variables ***
+${CID}                  ${None}
 ${GUEST_USERNAME}       ubuntu
 ${GUEST_PASSWORD}       ubuntu
 
@@ -14,6 +15,7 @@ Open Guest Shell
     [Documentation]    Log in to the guest over vsock.
     # Full names: SSHLibrary.Login clashes with common.resource's Log In.
     # Close first: callers retry this with Wait Until Keyword Succeeds while the guest boots.
+    Skip If    not $CID    Requires a VM vsock CID.
     SSHLibrary.Close All Connections
     SSHLibrary.Open Connection    localhost    timeout=60s
     SSHLibrary.Login    ${GUEST_USERNAME}    ${GUEST_PASSWORD}
