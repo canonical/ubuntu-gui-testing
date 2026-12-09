@@ -25,4 +25,5 @@ def render(jobs: list[dict[str, Any]]) -> str:
         Dumper=_Dumper,
         default_flow_style=False,
         sort_keys=False,
+        explicit_start=True,
     )

@@ -38,3 +38,9 @@ def test_render_uses_block_scalars_for_shell() -> None:
 
     assert "|" in output
     assert "\\n" not in output
+
+
+def test_render_starts_with_document_marker() -> None:
+    output = render([{"job": {"name": "ugt-s-t"}}])
+
+    assert output.startswith("---\n")
