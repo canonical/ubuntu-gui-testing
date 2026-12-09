@@ -124,6 +124,7 @@ suites:
             }
         ]
         assert template["triggers"] == "{obj:triggers}"
+        assert template["node"] == "urm-ps6-gui-testing-jenkins-agent-5"
         assert template["wrappers"] == [
             {"timeout": {"timeout": 60, "fail": True, "type": "no-activity"}},
             "workspace-cleanup",
@@ -366,3 +367,24 @@ suites:
     assert "--keep" not in instance["args"]
     assert instance["triggers"] == []
     assert "builders" not in instance
+
+
+def test_job_templates_use_configured_node(tmp_path: Path) -> None:
+    config = _config(
+        tmp_path,
+        """
+release: resolute
+node: custom-agent
+suites:
+  s:
+    tests:
+      t: {}
+""",
+    )
+
+    templates = _templates(generate_jobs(config))
+
+    assert [template["node"] for template in templates] == [
+        "custom-agent",
+        "custom-agent",
+    ]

@@ -6,6 +6,8 @@ from typing import Any
 
 import yaml
 
+DEFAULT_NODE = "urm-ps6-gui-testing-jenkins-agent-5"
+
 
 class GeneratorError(Exception):
     """Raised when the input configuration is invalid."""
@@ -30,6 +32,7 @@ class Test:
 class Config:
     release: str
     tests: tuple[Test, ...]
+    node: str = DEFAULT_NODE
 
     def is_producer(self, test: Test) -> bool:
         return any(other.depends_on == test.key for other in self.tests)
@@ -48,18 +51,21 @@ class Config:
 
 def load_config(path: Path) -> Config:
     raw = yaml.safe_load(path.read_text())
-    release, tests = _parse(raw)
+    release, node, tests = _parse(raw)
     _validate_references(tests)
     _validate_acyclic(tests)
-    return Config(release=release, tests=tuple(tests))
+    return Config(release=release, tests=tuple(tests), node=node)
 
 
-def _parse(raw: Any) -> tuple[str, list[Test]]:
+def _parse(raw: Any) -> tuple[str, str, list[Test]]:
     if not isinstance(raw, dict) or "suites" not in raw:
         raise GeneratorError("Top-level document must be a mapping with 'suites'")
     release = raw.get("release")
     if not isinstance(release, str):
         raise GeneratorError("Top-level 'release' must be a string")
+    node = raw.get("node", DEFAULT_NODE)
+    if not isinstance(node, str):
+        raise GeneratorError("Top-level 'node' must be a string")
     suites = raw["suites"]
     if not isinstance(suites, dict):
         raise GeneratorError("'suites' must be a mapping of suite names")
@@ -73,7 +79,7 @@ def _parse(raw: Any) -> tuple[str, list[Test]]:
             raise GeneratorError(f"'tests' in suite '{suite_name}' must be a mapping")
         for test_name, test_body in suite_tests.items():
             tests.append(_parse_test(suite_name, test_name, test_body))
-    return release, tests
+    return release, node, tests
 
 
 def _parse_test(suite_name: str, test_name: str, body: Any) -> Test:

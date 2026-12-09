@@ -32,13 +32,21 @@ def generate_jobs(config: Config) -> list[dict[str, Any]]:
     return [
         {"builder": _run_tests_builder()},
         {"publisher": _artifacts_publisher()},
-        {"job-template": _job_template("ugt-iso", _iso_builders(config.release))},
-        {"job-template": _job_template("ugt-source-domain", _source_domain_builders())},
+        {
+            "job-template": _job_template(
+                "ugt-iso", config.node, _iso_builders(config.release)
+            )
+        },
+        {
+            "job-template": _job_template(
+                "ugt-source-domain", config.node, _source_domain_builders()
+            )
+        },
         {"project": _project(config)},
     ]
 
 
-def _job_template(template_id: str, builders: list[Any]) -> dict[str, Any]:
+def _job_template(template_id: str, node: str, builders: list[Any]) -> dict[str, Any]:
     return {
         "id": template_id,
         "name": "ugt-{suite}-{test}",
@@ -62,6 +70,7 @@ def _job_template(template_id: str, builders: list[Any]) -> dict[str, Any]:
             },
         ],
         "triggers": "{obj:triggers}",
+        "node": node,
         "wrappers": [
             {"timeout": {"timeout": 60, "fail": True, "type": "no-activity"}},
             "workspace-cleanup",

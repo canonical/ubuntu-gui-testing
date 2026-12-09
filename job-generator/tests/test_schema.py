@@ -149,3 +149,48 @@ def test_error_when_top_level_not_suites(tmp_path: Path) -> None:
     path = _write(tmp_path, "[1, 2, 3]\n")
     with pytest.raises(GeneratorError, match="suites"):
         load_config(path)
+
+
+def test_node_defaults_to_gui_testing_agent(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        """
+release: resolute
+suites:
+  s:
+    tests:
+      t: {}
+""",
+    )
+    assert load_config(path).node == "urm-ps6-gui-testing-jenkins-agent-5"
+
+
+def test_loads_custom_node(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        """
+release: resolute
+node: custom-agent
+suites:
+  s:
+    tests:
+      t: {}
+""",
+    )
+    assert load_config(path).node == "custom-agent"
+
+
+def test_error_when_node_not_string(tmp_path: Path) -> None:
+    path = _write(
+        tmp_path,
+        """
+release: resolute
+node: 5
+suites:
+  s:
+    tests:
+      t: {}
+""",
+    )
+    with pytest.raises(GeneratorError, match="node"):
+        load_config(path)

@@ -16,6 +16,7 @@ Omit `-o` to write to stdout.
 
 ```yaml
 release: resolute
+node: urm-ps6-gui-testing-jenkins-agent-5  # optional
 suites:
   desktop-installer:
     tests:
@@ -29,6 +30,11 @@ suites:
 The top-level `release` field is required and must be a YAML string. It selects
 the ISO used by tests that do not define `depends-on`. Those producer tests boot from
 `/srv/data/.rf_image_cache/<release>-amd64/<release>-desktop-amd64.iso` on the agent.
+
+The optional top-level `node` field is the Jenkins agent label every job runs
+on (default `urm-ps6-gui-testing-jenkins-agent-5`). It is fixed at generation
+time rather than exposed as a build parameter, so consumers always run on the
+same agent as the producer whose libvirt domain they clone.
 
 Generated ISO-backed jobs first invoke the externally provided
 `dl-iso-to-cache` builder with the configured `release`, so the expected ISO is
