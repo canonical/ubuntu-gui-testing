@@ -1,0 +1,10 @@
+---
+release: tenacious
+suites:
+  desktop-installer:
+    tests:
+      tenacious.tpm-fde-no-passphrase:
+  desktop-security-center:
+    tests:
+      desktop-security-center-check-key-success:
+        depends-on: desktop-installer/tenacious.tpm-fde-no-passphrase
