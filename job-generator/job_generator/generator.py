@@ -116,7 +116,9 @@ def _instance(config: Config, test: Test) -> tuple[str, dict[str, Any]]:
         source = f"--source-domain-prefix {producer.job_name}"
     else:
         template_name = "ugt-iso"
-        iso = f"{ISO_CACHE_DIR}/{config.release}-amd64/{config.release}-desktop-amd64.iso"
+        iso = (
+            f"{ISO_CACHE_DIR}/{config.release}-amd64/{config.release}-desktop-amd64.iso"
+        )
         source = f"--iso {iso}"
 
     args = source

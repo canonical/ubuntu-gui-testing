@@ -28,7 +28,7 @@ suites:
 
 The top-level `release` field is required and must be a YAML string. It selects
 the ISO used by tests that do not define `depends-on`. Those producer tests boot from
-`/srv/data/.rf_image_cache/<release>/<release>-desktop-amd64.iso` on the agent.
+`/srv/data/.rf_image_cache/<release>-amd64/<release>-desktop-amd64.iso` on the agent.
 
 Generated ISO-backed jobs first invoke the externally provided
 `dl-iso-to-cache` builder with the configured `release`, so the expected ISO is

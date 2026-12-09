@@ -116,7 +116,7 @@ suites:
             {
                 "git": {
                     "url": "https://github.com/canonical/ubuntu-gui-testing/",
-                    "branches": ["job-generator"],
+                    "branches": ["main"],
                 }
             }
         ]
@@ -289,7 +289,7 @@ suites:
 
     assert template_name == "ugt-iso"
     expected = (
-        "--iso /srv/data/.rf_image_cache/resolute/resolute-desktop-amd64.iso"
+        "--iso /srv/data/.rf_image_cache/resolute-amd64/resolute-desktop-amd64.iso"
         + " \\\n--keep \\\n--delete-previous"
     )
     assert instance["args"] == expected
@@ -349,7 +349,7 @@ suites:
     assert template_name == "ugt-iso"
     assert (
         instance["args"]
-        == "--iso /srv/data/.rf_image_cache/resolute/resolute-desktop-amd64.iso"
+        == "--iso /srv/data/.rf_image_cache/resolute-amd64/resolute-desktop-amd64.iso"
     )
     assert "--keep" not in instance["args"]
     assert instance["triggers"] == []
