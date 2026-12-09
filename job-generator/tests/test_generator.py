@@ -79,7 +79,10 @@ suites:
     assert "git clone" in setup
     assert "https://github.com/canonical/yarf" in setup
     assert '--branch "$YARF_REF"' in setup
-    assert "uv sync" in setup
+    assert (
+        'sudo snap install astral-uv --classic\ncd "$WORKSPACE/yarf" && uv sync'
+        in setup
+    )
 
     shell = builders["run-tests"]["builders"][1]["shell"]
     assert 'export PATH="$WORKSPACE/yarf/.venv/bin:$PATH"' in shell

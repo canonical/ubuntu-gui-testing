@@ -15,6 +15,7 @@ _YARF_SETUP = (
     'rm -rf "$WORKSPACE/yarf"\n'
     'git clone --depth 1 --branch "$YARF_REF" '
     f'{YARF_REPO_URL} "$WORKSPACE/yarf"\n'
+    "sudo snap install astral-uv --classic\n"
     'cd "$WORKSPACE/yarf" && uv sync\n'
 )
 

@@ -56,8 +56,9 @@ Every job first provisions `yarf` for the build: a setup builder clones
 `https://github.com/canonical/yarf` into the job workspace and runs `uv sync`,
 and the runner builder prepends the resulting `.venv/bin` to `PATH`. This keeps
 `yarf` self-contained per build (reclaimed by Jenkins workspace cleanup) rather
-than installed on the agent. The git ref is the `YARF_REF` build parameter
-(default `main`), overridable from the Jenkins UI.
+than installed on the agent. The setup builder also installs the `astral-uv`
+snap, so `uv` need not be preinstalled. The git ref is the `YARF_REF` build
+parameter (default `main`), overridable from the Jenkins UI.
 
 ## Development
 
