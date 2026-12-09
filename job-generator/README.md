@@ -60,6 +60,9 @@ than installed on the agent. The setup builder also installs the `astral-uv`
 snap, so `uv` need not be preinstalled. The git ref is the `YARF_REF` build
 parameter (default `main`), overridable from the Jenkins UI.
 
+Likewise, the `UGT_REF` build parameter (default `main`) selects the
+`canonical/ubuntu-gui-testing` git ref the job checks out.
+
 ## Development
 
 Requires Python ≥ 3.12 and [uv](https://docs.astral.sh/uv/).

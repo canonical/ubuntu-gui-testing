@@ -5,7 +5,7 @@ from typing import Any
 from job_generator.schema import Config, Test
 
 REPO_URL = "https://github.com/canonical/ubuntu-gui-testing/"
-BRANCH = "main"
+UGT_DEFAULT_REF = "main"
 ISO_CACHE_DIR = "/srv/data/.rf_image_cache"
 YARF_REPO_URL = "https://github.com/canonical/yarf"
 YARF_DEFAULT_REF = "main"
@@ -42,15 +42,24 @@ def _job_template(template_id: str, builders: list[Any]) -> dict[str, Any]:
     return {
         "id": template_id,
         "name": "ugt-{suite}-{test}",
-        "scm": [{"git": {"url": REPO_URL, "branches": [BRANCH]}}],
+        "scm": [{"git": {"url": REPO_URL, "branches": ["${{UGT_REF}}"]}}],
         "parameters": [
+            {
+                "string": {
+                    "name": "UGT_REF",
+                    "default": UGT_DEFAULT_REF,
+                    "description": (
+                        "Git ref of canonical/ubuntu-gui-testing to run tests from."
+                    ),
+                }
+            },
             {
                 "string": {
                     "name": "YARF_REF",
                     "default": YARF_DEFAULT_REF,
                     "description": "Git ref of canonical/yarf to build for this run.",
                 }
-            }
+            },
         ],
         "triggers": "{obj:triggers}",
         "wrappers": [

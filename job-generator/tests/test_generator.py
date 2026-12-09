@@ -119,7 +119,7 @@ suites:
             {
                 "git": {
                     "url": "https://github.com/canonical/ubuntu-gui-testing/",
-                    "branches": ["main"],
+                    "branches": ["${{UGT_REF}}"],
                 }
             }
         ]
@@ -131,7 +131,7 @@ suites:
         ]
 
 
-def test_job_template_declares_yarf_ref_parameter(tmp_path: Path) -> None:
+def test_job_template_declares_ref_parameters(tmp_path: Path) -> None:
     config = _config(
         tmp_path,
         """
@@ -148,11 +148,20 @@ suites:
     assert template["parameters"] == [
         {
             "string": {
+                "name": "UGT_REF",
+                "default": "main",
+                "description": (
+                    "Git ref of canonical/ubuntu-gui-testing to run tests from."
+                ),
+            }
+        },
+        {
+            "string": {
                 "name": "YARF_REF",
                 "default": "main",
                 "description": ("Git ref of canonical/yarf to build for this run."),
             }
-        }
+        },
     ]
 
 
