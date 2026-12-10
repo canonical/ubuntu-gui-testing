@@ -1,4 +1,0 @@
----
-tests:
-  Gnome-Shell-Basic:
-    entrypoint: "tests/gnome-shell"

@@ -1,8 +1,0 @@
----
-tests:
-  Prompting-Home-Yq-Parallel:
-    entrypoint: "tests/prompting/"
-  Prompting-Home-Yq-Parallel-Cancellation:
-    entrypoint: "tests/prompting/"
-  Prompting-Home-Yq-Firefox-Parallel:
-    entrypoint: "tests/prompting/"

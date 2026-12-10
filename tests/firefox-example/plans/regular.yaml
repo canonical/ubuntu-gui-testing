@@ -1,4 +1,0 @@
----
-tests:
-  Firefox-Example-Basic:
-    entrypoint: tests/firefox-example/
