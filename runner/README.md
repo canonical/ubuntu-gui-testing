@@ -85,6 +85,16 @@ If `--mount-source-domain` is passed without a value, the default device is
 Exactly one of `--iso`, `--source-domain`, or `--source-domain-prefix` must be
 provided.
 
+## Host packages for the TPM-FDE Repair tests
+
+The `desktop-security-center-reprovision-*` suites need these packages on the
+host (Ubuntu 26.04):
+
+```bash
+sudo apt install libvirt-daemon-system libvirt-clients qemu-system-x86 ovmf \
+  swtpm swtpm-tools virt-install python3-virt-firmware sbsigntool openssl socat
+```
+
 ## Development
 
 Requires Python ≥ 3.12 and [uv](https://docs.astral.sh/uv/).
