@@ -1,29 +1,35 @@
 *** Settings ***
-Documentation       Run commands in the guest over SSH on its vsock CID.
+Documentation       Run commands in the guest over SSH, on its vsock CID or at DEVICE_IP.
 
 Library             SSHLibrary
 
 
 *** Variables ***
 ${CID}                  ${None}
+${DEVICE_IP}            ${None}
 ${GUEST_USERNAME}       ubuntu
 ${GUEST_PASSWORD}       ubuntu
 
 
 *** Keywords ***
 Open Guest Shell
-    [Documentation]    Log in to the guest over vsock.
+    [Documentation]    Log in to the guest over vsock when CID is set, otherwise over TCP at DEVICE_IP.
     # Full names: SSHLibrary.Login clashes with common.resource's Log In.
     # Close first: callers retry this with Wait Until Keyword Succeeds while the guest boots.
-    Skip If    not $CID    Requires a VM vsock CID.
+    Skip If    not $CID and not $DEVICE_IP    Requires a VM vsock CID or a DEVICE_IP.
     SSHLibrary.Close All Connections
+    IF    not $CID
+        SSHLibrary.Open Connection    ${DEVICE_IP}    timeout=60s
+        SSHLibrary.Login    ${GUEST_USERNAME}    ${GUEST_PASSWORD}    keep_alive_interval=2s
+        RETURN
+    END
     SSHLibrary.Open Connection    localhost    timeout=60s
     SSHLibrary.Login    ${GUEST_USERNAME}    ${GUEST_PASSWORD}
     ...    keep_alive_interval=2s
     ...    proxy_cmd=/usr/bin/socat - VSOCK-CONNECT:${CID}:22
 
 Wait For Guest Shell
-    [Documentation]    Wait until the guest accepts SSH connections over vsock.
+    [Documentation]    Wait until the guest accepts SSH connections.
     Wait Until Keyword Succeeds    300s    5s    Open Guest Shell
 
 Run In Guest
