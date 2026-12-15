@@ -1,6 +1,6 @@
 *** Settings ***
 Documentation       Enter OVMF setup and exit via Continue so the OS boots in the same firmware session,
-...                 verify tpm-pcr-unusable blocks unsafe proceed, then reboot cleanly and complete Repair.
+...                 verify tpm-pcr-unusable offers Restart, restart through it and complete Repair.
 
 Resource            ${CURDIR}/../common/firmware.resource
 Resource            ${CURDIR}/../desktop-security-center.resource
@@ -19,21 +19,18 @@ Boot Through Firmware Continue On Replaced TPM
     Boot With Recovery Key
     Log In To Desktop
 
-Verify Unusable PCR Blocks Proceed And Reboot
-    [Documentation]    Confirm tpm-pcr-unusable shows unavailable panel, then reboot into a clean session
+Remediate Unusable PCR Via Restart
+    [Documentation]    Verify tpm-pcr-unusable offers Restart, then restart into a clean session
     ${boot_id}=    Get Guest Boot ID
     Open Disk Encryption Page
     Start Repair
     Ignore Virtual Machine Warning
-    Assert Active Repair Check Issue    tpm-pcr-unusable    contact-oem
-    Wait For Repair Text    Hardware-backed encryption could not be repaired
-    Match Text    There is an issue with this computer's firmware.    15
-    ${has_proceed}=    Run Keyword And Return Status    Match Text    Ignore and continue    1
-    Should Not Be True    ${has_proceed}
-    Close Repair Dialog With Escape
-    Match Text    Disk encryption needs repair    30
-    Close Security Center
-    Reboot Guest
+    Assert Active Repair Check Issue    tpm-pcr-unusable    reboot    contact-oem
+    Wait For Repair Text    There is an issue with this computer's firmware.
+    Open Solution    Solution 1: Restart
+    Apply Solution    Continue
+    Wait For Repair Text    Restart now
+    Confirm Repair Power Action
     Boot With Recovery Key
     Wait For New Guest Boot    ${boot_id}
     Log In To Desktop
