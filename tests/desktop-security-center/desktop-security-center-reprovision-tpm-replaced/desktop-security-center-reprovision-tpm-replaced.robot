@@ -4,6 +4,8 @@ Documentation       Replace the clone's swtpm state on the host, unlock with the
 
 Resource            ${CURDIR}/../desktop-security-center.resource
 
+Suite Setup         Require Libvirt VM
+
 Test Tags           robot:exit-on-failure    # robocop: off=tag-with-reserved-word
 
 

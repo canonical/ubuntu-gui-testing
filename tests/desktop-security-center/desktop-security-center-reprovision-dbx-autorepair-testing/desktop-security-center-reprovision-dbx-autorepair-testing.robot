@@ -5,6 +5,8 @@ Documentation       Enable SNAPPY_TESTING=1 on snapd, mutate UEFI dbx, boot with
 Resource            ${CURDIR}/../desktop-security-center.resource
 Resource            ${CURDIR}/../resources/fde-efi.resource
 
+Suite Setup         Require Libvirt VM
+
 Test Tags           robot:exit-on-failure    # robocop: off=tag-with-reserved-word
 
 

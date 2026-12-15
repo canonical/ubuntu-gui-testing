@@ -5,6 +5,8 @@ Documentation       Append a hash to UEFI dbx while the clone is stopped so PCR 
 Resource            ${CURDIR}/../desktop-security-center.resource
 Resource            ${CURDIR}/../resources/fde-efi.resource
 
+Suite Setup         Require Libvirt VM
+
 Test Tags           robot:exit-on-failure    # robocop: off=tag-with-reserved-word
 
 

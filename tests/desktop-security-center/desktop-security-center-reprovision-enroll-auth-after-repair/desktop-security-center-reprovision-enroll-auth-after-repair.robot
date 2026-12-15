@@ -4,6 +4,8 @@ Documentation       Complete Repair on a replaced TPM, enroll a new PIN in Secur
 
 Resource            ${CURDIR}/../desktop-security-center.resource
 
+Suite Setup         Require Libvirt VM
+
 Test Tags           robot:exit-on-failure    # robocop: off=tag-with-reserved-word
 
 

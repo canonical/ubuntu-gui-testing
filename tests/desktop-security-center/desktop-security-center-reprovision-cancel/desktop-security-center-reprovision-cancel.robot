@@ -4,6 +4,8 @@ Documentation       Cancel out of the Repair dialog on the New recovery key step
 
 Resource            ${CURDIR}/../desktop-security-center.resource
 
+Suite Setup         Require Libvirt VM
+
 Test Tags           robot:exit-on-failure    # robocop: off=tag-with-reserved-word
 
 

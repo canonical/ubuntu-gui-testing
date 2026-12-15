@@ -4,6 +4,8 @@ Documentation       Arm an immediate reset when snapd writes /var/lib/snapd/save
 
 Resource            ${CURDIR}/../desktop-security-center.resource
 
+Suite Setup         Require Libvirt VM
+
 Test Tags           robot:exit-on-failure    # robocop: off=tag-with-reserved-word
 
 

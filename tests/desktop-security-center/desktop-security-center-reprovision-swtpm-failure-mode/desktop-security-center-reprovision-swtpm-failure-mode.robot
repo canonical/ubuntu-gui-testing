@@ -4,6 +4,7 @@ Documentation       Force swtpm into TPM 2.0 Failure Mode via read-only NVRAM ba
 
 Resource            ${CURDIR}/../desktop-security-center.resource
 
+Suite Setup         Require Libvirt VM
 Suite Teardown      Restore Host Swtpm Permissions
 
 Test Tags           robot:exit-on-failure    # robocop: off=tag-with-reserved-word

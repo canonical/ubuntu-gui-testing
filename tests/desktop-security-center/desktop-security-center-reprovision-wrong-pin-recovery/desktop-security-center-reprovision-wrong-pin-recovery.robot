@@ -4,6 +4,8 @@ Documentation       Enroll a PIN, enter a wrong PIN at boot followed by the reco
 
 Resource            ${CURDIR}/../desktop-security-center.resource
 
+Suite Setup         Require Libvirt VM
+
 Test Tags           robot:exit-on-failure    # robocop: off=tag-with-reserved-word
 
 

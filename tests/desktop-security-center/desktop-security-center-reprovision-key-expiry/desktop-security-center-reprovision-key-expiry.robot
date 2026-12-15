@@ -4,6 +4,8 @@ Documentation       Wait past snapd's 5-minute generated recovery key expiration
 
 Resource            ${CURDIR}/../desktop-security-center.resource
 
+Suite Setup         Require Libvirt VM
+
 Test Tags           robot:exit-on-failure    # robocop: off=tag-with-reserved-word
 
 

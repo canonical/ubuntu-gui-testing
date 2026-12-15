@@ -5,6 +5,8 @@ Documentation       Enroll an unsigned pre-OS UEFI driver authorized by SHA-256 
 Resource            ${CURDIR}/../desktop-security-center.resource
 Resource            ${CURDIR}/../resources/fde-efi.resource
 
+Suite Setup         Require Libvirt VM
+
 Test Tags           robot:exit-on-failure    # robocop: off=tag-with-reserved-word
 
 

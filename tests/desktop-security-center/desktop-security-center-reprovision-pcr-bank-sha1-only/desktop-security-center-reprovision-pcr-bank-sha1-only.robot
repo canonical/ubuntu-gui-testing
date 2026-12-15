@@ -5,6 +5,8 @@ Documentation       Configure swtpm with only the SHA-1 PCR bank active, remedia
 Resource            ${CURDIR}/../common/firmware.resource
 Resource            ${CURDIR}/../desktop-security-center.resource
 
+Suite Setup         Require Libvirt VM
+
 Test Tags           robot:exit-on-failure    # robocop: off=tag-with-reserved-word
 
 
