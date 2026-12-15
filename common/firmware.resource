@@ -20,14 +20,17 @@ Require OVMF Firmware
     Skip If    not $cid    Requires a VM booting OVMF.
 
 Press ${key} Until Match Text
-    [Documentation]    Repeatedly press a key until the given text is matched
-    [Arguments]    ${text}    ${color}=None    ${timeout}=2    ${retries}=10
+    [Documentation]    Repeatedly press a key until the given text is matched.
+    ...    Waits before each read, because a screenshot taken right after a key still shows the old screen.
+    ...    The default retries allow two laps of the six-row front page menu.
+    [Arguments]    ${text}    ${color}=None    ${timeout}=2    ${retries}=12
     FOR    ${_}    IN RANGE    ${retries}
+        BuiltIn.Sleep    1
         ${match}=    Run Keyword And Return Status    Match Text    ${text}    color=${color}    timeout=${timeout}
         IF    ${match}    RETURN
         Keys Combo    ${key}
     END
-    Fail
+    Fail    Did not match '${text}' after pressing ${key} ${retries} times
 
 Enter Firmware Settings
     [Documentation]    Enter Firmware Settings from GRUB

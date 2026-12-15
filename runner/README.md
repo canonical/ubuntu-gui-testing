@@ -85,6 +85,30 @@ If `--mount-source-domain` is passed without a value, the default device is
 Exactly one of `--iso`, `--source-domain`, or `--source-domain-prefix` must be
 provided.
 
+## Host packages for the TPM-FDE Repair tests
+
+The `desktop-security-center-reprovision-*` suites need these packages on the
+host (Ubuntu 26.04):
+
+```bash
+sudo apt install libvirt-daemon-system libvirt-clients qemu-system-x86 ovmf \
+  swtpm swtpm-tools virt-install python3-virt-firmware sbsigntool openssl socat
+```
+
+### Source domain
+
+Install Ubuntu 26.04 Desktop in a VM with TPM-backed disk encryption and Secure
+Boot on. The VM needs a swtpm TPM 2.0, a `vsock` device and a VNC display.
+
+The user `ubuntu` (password `ubuntu`) needs `sudo`. Finish the initial setup
+and install `openssh-server`, `tpm2-tools`, `efibootmgr`, `mokutil` and
+`cryptsetup-bin`. Then save the recovery key in the VM's metadata:
+
+```bash
+virsh metadata <domain> https://canonical.com/ubuntu-gui-testing --config \
+  --key ugt --set '<ugt><recovery-key>KEY</recovery-key></ugt>'
+```
+
 ## Development
 
 Requires Python ≥ 3.12 and [uv](https://docs.astral.sh/uv/).

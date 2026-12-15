@@ -33,14 +33,21 @@ Open Disk Encryption Tab
 
 Open Disk Encryption Page
     [Documentation]    Launch Security Center via the user systemd manager and open Disk encryption.
+    ...    The sidebar can ignore a click made while the new window is still settling, so click again
+    ...    until the page shows.
     Wait For Guest Shell
     Run In Guest
     ...    export XDG_RUNTIME_DIR="/run/user/$(id -u)"; for _ in $(seq 1 30); do systemctl --user show-environment 2>/dev/null | grep -q '^WAYLAND_DISPLAY=' && break; sleep 1; done; systemctl --user show-environment | grep -q '^WAYLAND_DISPLAY=' && systemd-run --user --collect /snap/bin/desktop-security-center
     SSHLibrary.Close All Connections
     Match Text    Disk encryption    60
+    Wait Until Keyword Succeeds    3x    1s    Click Disk Encryption Sidebar Entry
+
+Click Disk Encryption Sidebar Entry
+    [Documentation]    Click Disk encryption in the sidebar and wait for the page to show.
+    [Tags]    robot:private
     Move To Matched Text    Disk encryption    30
     EzClick
-    Match Text    Hardware-backed encryption    60
+    Match Text    Hardware-backed encryption    20
 
 Close Security Center
     [Documentation]    Close Security Center and any open terminal so session inhibitors do not block reboot.
@@ -280,6 +287,7 @@ Acknowledge Pin Or Passphrase Removal
 
 Save New Recovery Key
     [Documentation]    Save the newly generated recovery key via the desktop file chooser and tick acknowledgement.
+    ...    A chooser whose last folder no longer exists opens with an "Unable to find" error, so close it first.
     [Arguments]    ${dest_path}=/home/ubuntu/recovery-key.txt
     Wait For Repair Text    New recovery key
     Match Text    Old recovery keys will stop working    30
@@ -289,6 +297,8 @@ Save New Recovery Key
     Move To Matched Text    Save to file    15
     EzClick
     Match Text    recovery-key.txt    60
+    ${missing}=    Run Keyword And Return Status    Match Text    Unable to find    5
+    IF    ${missing}    Keys Combo    Return
     Click Image    ${Y}/generic/save-orange.png
     Wait For Saved Guest Recovery Key File    ${dest_path}
     Wait Until Keyword Succeeds    15s    1s    Save File Dialog Should Not Be Visible
@@ -511,12 +521,19 @@ Unlock Boot Prompt
 
 Dismiss Polkit Prompt If Present
     [Documentation]    Answer an active polkit prompt if visible and return whether one was handled.
+    ...    A prompt that is still open after an attempt is answered again, up to 3 attempts in total.
     [Tags]    robot:private
     [Arguments]    ${timeout}=1
     ${auth}=    Run Keyword And Return Status    Match Text    Authentication Required    ${timeout}
     IF    ${auth}
-        Authenticate With Polkit
-        Wait Until Keyword Succeeds    30s    1s    Polkit Prompt Should Not Be Visible
+        FOR    ${attempt}    IN RANGE    1    4
+            Authenticate With Polkit
+            ${closed}=    Run Keyword And Return Status
+            ...    Wait Until Keyword Succeeds    15s    1s    Polkit Prompt Should Not Be Visible
+            IF    ${closed}    RETURN    ${auth}
+            Log Screenshot    Polkit prompt still visible after attempt ${attempt}
+        END
+        Fail    The polkit prompt stayed open after 3 authentication attempts
     END
     RETURN    ${auth}
 
