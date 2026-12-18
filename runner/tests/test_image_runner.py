@@ -128,12 +128,7 @@ def _make_conn(
 
     defined_domain = MagicMock()
     defined_domain.UUIDString.return_value = "11111111-2222-3333-4444-555555555555"
-
-    def define(xml: str) -> MagicMock:
-        defined_domain.XMLDesc.return_value = xml
-        return defined_domain
-
-    conn.defineXML.side_effect = define
+    conn.defineXML.return_value = defined_domain
 
     return conn
 
@@ -327,6 +322,7 @@ def test_run_yarf_passes_recovery_key_variable_when_present(tmp_path: Path) -> N
             suite_name="test",
             test_name="basic",
             pool_dir=pool_dir,
+            connection_uri="qemu:///system",
         )
         try:
             mock_process = AsyncMock()
@@ -344,7 +340,7 @@ def test_run_yarf_passes_recovery_key_variable_when_present(tmp_path: Path) -> N
                 robot_variables={
                     "CID": "3",
                     "LIBVIRT_DOMAIN": runner.domain_name,
-                    "LIBVIRT_URI": "qemu:///session",
+                    "LIBVIRT_URI": "qemu:///system",
                     "RECOVERY_KEY": "12345-67890-11111-22222-33333-44444-55555-66666",
                 },
             )
@@ -371,6 +367,7 @@ def test_run_yarf_passes_device_when_mount_source_domain_is_enabled(
             test_name="basic",
             pool_dir=pool_dir,
             mount_source_domain="/dev/sdb",
+            connection_uri="qemu:///system",
         )
         try:
             mock_process = AsyncMock()
@@ -388,7 +385,7 @@ def test_run_yarf_passes_device_when_mount_source_domain_is_enabled(
                 robot_variables={
                     "CID": "3",
                     "LIBVIRT_DOMAIN": runner.domain_name,
-                    "LIBVIRT_URI": "qemu:///session",
+                    "LIBVIRT_URI": "qemu:///system",
                     "DEVICE": "/dev/sdb",
                 },
             )
@@ -396,7 +393,7 @@ def test_run_yarf_passes_device_when_mount_source_domain_is_enabled(
             runner.close()
 
 
-def test_run_yarf_pins_vnc_port_and_vsock_cid(tmp_path: Path) -> None:
+def test_clone_gets_a_fixed_vnc_port_and_vsock_cid(tmp_path: Path) -> None:
     nvram_source = tmp_path / "source-VARS.fd"
     nvram_source.write_bytes(b"nvram-data")
 
@@ -413,22 +410,16 @@ def test_run_yarf_pins_vnc_port_and_vsock_cid(tmp_path: Path) -> None:
             test_name="basic",
             pool_dir=pool_dir,
         )
-        try:
-            mock_process = AsyncMock()
-            mock_process.wait = AsyncMock(return_value=0)
-            mock_process.returncode = 0
-            with patch.object(runner, "_spawn_yarf", return_value=mock_process):
-                asyncio.run(runner._run_yarf("suite", "test", 3, 5901))
+        runner.close()
 
-            root = ET.fromstring(conn.defineXML.call_args.args[0])
-            vnc = root.find("./devices/graphics[@type='vnc']")
-            cid = root.find("./devices/vsock/cid")
-            assert vnc is not None
-            assert cid is not None
-            assert (vnc.get("autoport"), vnc.get("port")) == ("no", "5901")
-            assert (cid.get("auto"), cid.get("address")) == ("no", "3")
-        finally:
-            runner.close()
+    root = ET.fromstring(conn.defineXML.call_args.args[0])
+    vnc = root.find("./devices/graphics[@type='vnc']")
+    cid = root.find("./devices/vsock/cid")
+    assert vnc is not None
+    assert cid is not None
+    assert vnc.get("autoport") == "no"
+    assert 10000 <= int(vnc.get("port", "0")) < 30000
+    assert (cid.get("auto"), cid.get("address")) == ("no", vnc.get("port"))
 
 
 def test_mount_source_domain_uses_matching_usb_target(

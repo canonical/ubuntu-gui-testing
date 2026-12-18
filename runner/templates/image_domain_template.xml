@@ -58,7 +58,7 @@
       <listen type="address"/>
       <image compression="off"/>
     </graphics>
-    <graphics type="vnc" autoport="yes">
+    <graphics type="vnc" autoport="no" port="{vnc_port}">
       <listen type="address"/>
     </graphics>
     <sound model="ich9"/>
@@ -69,7 +69,7 @@
       <backend model="random">/dev/urandom</backend>
     </rng>
     <vsock model="virtio">
-      <cid auto="yes"/>
+      <cid auto="no" address="{vsock_cid}"/>
     </vsock>
   </devices>
 </domain>

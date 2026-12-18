@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import secrets
 import shutil
 from pathlib import Path
 from typing import Any
-from xml.etree.ElementTree import tostring as xml_tostring
 
 import defusedxml.ElementTree as ET
 import libvirt  # type: ignore[import-untyped]
@@ -202,6 +202,10 @@ class LibvirtImageRunner(_BaseLibvirtRunner):
 
     def _create_domain(self) -> None:
         """Define a domain that boots directly from the overlay disk."""
+        # Fixed, so YARF and the guest shell reconnect after a test restarts the
+        # clone. High and random, so no other VM gets them while it is off:
+        # libvirt hands out the lowest free ones.
+        endpoint = str(10000 + secrets.randbelow(20000))
         domain_xml = self._render_template(
             self.domain_template_path,
             {
@@ -209,6 +213,8 @@ class LibvirtImageRunner(_BaseLibvirtRunner):
                 "disk": str(self.pool_dir / self.disk_volume_name),
                 "usb_disk": self._usb_disk_xml(),
                 "nvram": str(self.pool_dir / self.nvram_volume_name),
+                "vnc_port": endpoint,
+                "vsock_cid": endpoint,
             },
         )
         self._domain = self.conn.defineXML(domain_xml)
@@ -236,23 +242,9 @@ class LibvirtImageRunner(_BaseLibvirtRunner):
         # partition path to mount (e.g. /dev/sda5).
         return Path(self.mount_source_domain).name.rstrip("0123456789")
 
-    def _pin_endpoints(self, vnc_port: int, vsock_cid: int) -> None:
-        """Keep the VNC port and vsock CID if a test restarts the domain."""
-        root = ET.fromstring(self.domain.XMLDesc(libvirt.VIR_DOMAIN_XML_INACTIVE))
-        vnc = root.find("./devices/graphics[@type='vnc']")
-        cid = root.find("./devices/vsock/cid")
-        if vnc is None or cid is None:
-            raise RuntimeError(f"No VNC or vsock device in domain '{self.domain_name}'")
-        vnc.set("autoport", "no")
-        vnc.set("port", str(vnc_port))
-        cid.set("auto", "no")
-        cid.set("address", str(vsock_cid))
-        self.conn.defineXML(xml_tostring(root, encoding="unicode"))
-
     async def _run_yarf(
         self, suite: str, test: str, vsock_cid: int, vnc_port: int
     ) -> int:
-        self._pin_endpoints(vnc_port, vsock_cid)
         robot_variables = {
             "CID": str(vsock_cid),
             "LIBVIRT_DOMAIN": self.domain_name,
