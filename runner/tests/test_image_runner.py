@@ -5,6 +5,7 @@ from pathlib import Path
 from textwrap import dedent
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import defusedxml.ElementTree as ET
 import libvirt  # type: ignore[import-untyped]
 import pytest
 
@@ -321,6 +322,7 @@ def test_run_yarf_passes_recovery_key_variable_when_present(tmp_path: Path) -> N
             suite_name="test",
             test_name="basic",
             pool_dir=pool_dir,
+            connection_uri="qemu:///system",
         )
         try:
             mock_process = AsyncMock()
@@ -337,6 +339,8 @@ def test_run_yarf_passes_recovery_key_variable_when_present(tmp_path: Path) -> N
                 5901,
                 robot_variables={
                     "CID": "3",
+                    "LIBVIRT_DOMAIN": runner.domain_name,
+                    "LIBVIRT_URI": "qemu:///system",
                     "RECOVERY_KEY": "12345-67890-11111-22222-33333-44444-55555-66666",
                 },
             )
@@ -363,6 +367,7 @@ def test_run_yarf_passes_device_when_mount_source_domain_is_enabled(
             test_name="basic",
             pool_dir=pool_dir,
             mount_source_domain="/dev/sdb",
+            connection_uri="qemu:///system",
         )
         try:
             mock_process = AsyncMock()
@@ -377,10 +382,44 @@ def test_run_yarf_passes_device_when_mount_source_domain_is_enabled(
                 "suite",
                 "test",
                 5901,
-                robot_variables={"CID": "3", "DEVICE": "/dev/sdb"},
+                robot_variables={
+                    "CID": "3",
+                    "LIBVIRT_DOMAIN": runner.domain_name,
+                    "LIBVIRT_URI": "qemu:///system",
+                    "DEVICE": "/dev/sdb",
+                },
             )
         finally:
             runner.close()
+
+
+def test_clone_gets_a_fixed_vnc_port_and_vsock_cid(tmp_path: Path) -> None:
+    nvram_source = tmp_path / "source-VARS.fd"
+    nvram_source.write_bytes(b"nvram-data")
+
+    source_xml = SOURCE_DOMAIN_XML.replace("/pool/source-VARS.fd", str(nvram_source))
+    conn = _make_conn(source_xml=source_xml)
+
+    pool_dir = tmp_path / "pool"
+    pool_dir.mkdir()
+
+    with patch("libvirt.open", return_value=conn):
+        runner = LibvirtImageRunner(
+            source_domain="source",
+            suite_name="test",
+            test_name="basic",
+            pool_dir=pool_dir,
+        )
+        runner.close()
+
+    root = ET.fromstring(conn.defineXML.call_args.args[0])
+    vnc = root.find("./devices/graphics[@type='vnc']")
+    cid = root.find("./devices/vsock/cid")
+    assert vnc is not None
+    assert cid is not None
+    assert vnc.get("autoport") == "no"
+    assert 10000 <= int(vnc.get("port", "0")) < 30000
+    assert (cid.get("auto"), cid.get("address")) == ("no", vnc.get("port"))
 
 
 def test_mount_source_domain_uses_matching_usb_target(

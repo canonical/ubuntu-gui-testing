@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import secrets
 import shutil
 from pathlib import Path
 from typing import Any
@@ -201,6 +202,10 @@ class LibvirtImageRunner(_BaseLibvirtRunner):
 
     def _create_domain(self) -> None:
         """Define a domain that boots directly from the overlay disk."""
+        # Fixed, so YARF and the guest shell reconnect after a test restarts the
+        # clone. High and random, so no other VM gets them while it is off:
+        # libvirt hands out the lowest free ones.
+        endpoint = str(10000 + secrets.randbelow(20000))
         domain_xml = self._render_template(
             self.domain_template_path,
             {
@@ -208,6 +213,8 @@ class LibvirtImageRunner(_BaseLibvirtRunner):
                 "disk": str(self.pool_dir / self.disk_volume_name),
                 "usb_disk": self._usb_disk_xml(),
                 "nvram": str(self.pool_dir / self.nvram_volume_name),
+                "vnc_port": endpoint,
+                "vsock_cid": endpoint,
             },
         )
         self._domain = self.conn.defineXML(domain_xml)
@@ -238,7 +245,11 @@ class LibvirtImageRunner(_BaseLibvirtRunner):
     async def _run_yarf(
         self, suite: str, test: str, vsock_cid: int, vnc_port: int
     ) -> int:
-        robot_variables = {"CID": str(vsock_cid)}
+        robot_variables = {
+            "CID": str(vsock_cid),
+            "LIBVIRT_DOMAIN": self.domain_name,
+            "LIBVIRT_URI": self.connection_uri,
+        }
         if self.mount_source_domain is not None:
             robot_variables["DEVICE"] = self.mount_source_domain
         if self.recovery_key:
